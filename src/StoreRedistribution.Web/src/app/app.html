@@ -1,0 +1,86 @@
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8h15M15 4l4 4-4 4" /><path d="M20 16H5M9 12l-4 4 4 4" />
+      </svg>
+    </span>
+    <div>
+      <div class="title">Перерозподіл запасів</div>
+      <div class="subtitle">міжмагазинний перерозподіл товарних запасів</div>
+    </div>
+  </div>
+  <nav aria-label="Розділи">
+    <a routerLink="/data" routerLinkActive="active">Дані мережі</a>
+    @for (l of links; track l.path) {
+      <a [routerLink]="l.path" routerLinkActive="active" [class.locked]="!state.hasData()"
+         [attr.title]="state.hasData() ? null : 'Спочатку завантажте дані мережі'">{{ l.label }}</a>
+    }
+  </nav>
+</header>
+
+@if (state.hasData()) {
+<section class="filters" aria-label="Параметри">
+  <label>Мережа
+    <select (change)="state.city.set($any($event.target).value)">
+      @for (c of state.cities(); track c) { <option [value]="c" [selected]="c === state.city()">{{ cityLabel(c) }}</option> }
+    </select>
+  </label>
+  <label>День
+    <select (change)="state.date.set($any($event.target).value)">
+      @for (d of state.meta()?.dates ?? []; track d) { <option [value]="d" [selected]="d === state.date()">{{ d }}</option> }
+    </select>
+  </label>
+  <label>Підхід
+    <select (change)="state.planner.set(+$any($event.target).value)">
+      @for (p of state.meta()?.planners ?? []; track p.id) {
+        @if (p.id > 1) { <option [value]="p.id" [selected]="p.id === state.planner()">{{ p.name }}</option> }
+      }
+    </select>
+  </label>
+  <label>Ліміт рейсів на день
+    <select (change)="state.maxTrips.set(+$any($event.target).value)">
+      @for (t of tripOptions; track t) { <option [value]="t" [selected]="t === state.maxTrips()">{{ t }}</option> }
+    </select>
+  </label>
+  <button type="button" class="params-btn" [class.on]="showParams()" (click)="toggleParams()" [attr.aria-expanded]="showParams()">
+    ⚙ Параметри @if (state.paramsChanged()) { <span class="dot" title="змінено"></span> }
+  </button>
+  @if (state.meta(); as m) {
+    <span class="info">{{ m.stores.length }} магазинів · {{ m.pairs }} пар магазин–товар</span>
+  }
+  @if (state.loading()) { <span class="info">розрахунок…</span> }
+</section>
+
+@if (showParams()) {
+  <section class="params" aria-label="Параметри планування">
+    @for (f of fields; track f.key) {
+      <label>{{ f.label }}
+        <input type="number" [step]="f.step" [min]="f.min" [max]="f.max" [value]="draft()[f.key]"
+               (input)="setDraft(f.key, $any($event.target).value)" (keydown.enter)="applyParams()" />
+        <span class="hint">{{ f.hint }}</span>
+      </label>
+    }
+    <div class="actions">
+      <button type="button" class="primary" (click)="applyParams()">Застосувати</button>
+      <button type="button" (click)="resetParams()">За замовчуванням</button>
+    </div>
+    <p class="note">Вартості — в тих самих умовних одиницях, що й товар. Після застосування план, відтворення дня і порівняння перераховуються.</p>
+  </section>
+}
+}
+
+@if (state.error(); as e) { <p class="error">{{ e }}</p> }
+
+<main>
+  @if (locked()) {
+    <section class="empty">
+      <h2>Мережу ще не завантажено</h2>
+      <p>План перевезень, відтворення дня і порівняння підходів будуються для конкретної мережі магазинів.
+        Спочатку завантажте її дані: магазини, історію продажів і дні для планування.</p>
+      <a routerLink="/data" class="go">Перейти до «Дані мережі»</a>
+    </section>
+  } @else {
+    <router-outlet />
+  }
+</main>

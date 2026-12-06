@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StoreRedistribution.Api/StoreRedistribution.Api.csproj" />
+    <Project Path="src/StoreRedistribution.Core/StoreRedistribution.Core.csproj" />
+    <Project Path="src/StoreRedistribution.Simulator/StoreRedistribution.Simulator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StoreRedistribution.Core.Tests/StoreRedistribution.Core.Tests.csproj" />
+  </Folder>
+</Solution>
